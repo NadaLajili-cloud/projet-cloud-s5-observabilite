@@ -1,0 +1,18 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: alerte-demo
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: demo.rules
+    rules:
+    - alert: PodRedemarreSouvent
+      expr: increase(kube_pod_container_status_restarts_total{namespace="demo"}[5m]) > 1
+      for: 1m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Pod {{ $labels.pod }} redémarre souvent"

@@ -1,0 +1,4 @@
+USER-SUPPLIED VALUES:
+prometheus:
+  prometheusSpec:
+    retention: 2d
