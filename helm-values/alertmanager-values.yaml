@@ -1,0 +1,20 @@
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by: ['alertname', 'namespace']
+      group_wait: 30s
+      group_interval: 1m
+      repeat_interval: 1h
+      receiver: 'null'
+      routes:
+      - receiver: 'webhook-demo'
+        matchers:
+        - alertname = "PodRedemarreSouvent"
+    receivers:
+    - name: 'null'
+    - name: 'webhook-demo'
+      webhook_configs:
+      - url: 'http://webhook-receiver.monitoring.svc:8080/'
+        send_resolved: true
