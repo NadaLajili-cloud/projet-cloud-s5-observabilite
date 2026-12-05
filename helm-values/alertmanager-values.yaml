@@ -11,7 +11,7 @@ alertmanager:
       routes:
       - receiver: 'webhook-demo'
         matchers:
-        - alertname = "PodRedemarreSouvent"
+        - projet = "s5"
     receivers:
     - name: 'null'
     - name: 'webhook-demo'

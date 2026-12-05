@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: alertes-supplementaires
+  namespace: monitoring
+  labels:
+    release: monitoring
+spec:
+  groups:
+  - name: noeud.rules
+    rules:
+    - alert: NoeudMemoireElevee
+      expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 80
+      for: 2m
+      labels:
+        severity: warning
+        projet: s5
+      annotations:
+        summary: "Memoire du noeud au-dessus de 80 %"
+    - alert: NoeudMemoireCritique
+      expr: (1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100 > 90
+      for: 1m
+      labels:
+        severity: critical
+        projet: s5
+      annotations:
+        summary: "Memoire du noeud au-dessus de 90 %"
+    - alert: NoeudCPUEleve
+      expr: 100 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[2m])) * 100 > 80
+      for: 2m
+      labels:
+        severity: warning
+        projet: s5
+      annotations:
+        summary: "CPU du noeud au-dessus de 80 %"
+  - name: application.rules
+    rules:
+    - alert: ApplicationWebIndisponible
+      expr: kube_deployment_status_replicas_available{namespace="demo", deployment="web"} == 0
+      for: 1m
+      labels:
+        severity: critical
+        projet: s5
+      annotations:
+        summary: "Application web indisponible : aucun pod disponible dans demo"
