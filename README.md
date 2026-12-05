@@ -126,3 +126,18 @@ PodRedemarreSouvent : increase(kube_pod_container_status_restarts_total{namespac
 
 Le pod alloue 300M avec une limite de 100Mi : OOMKilled (code 137), puis CrashLoopBackOff.
 Analyse complète : docs/analyse-incident.md
+
+## Installation en une commande
+
+    git clone https://github.com/NadaLajili-cloud/projet-cloud-s5-observabilite.git
+    cd projet-cloud-s5-observabilite
+    ./install.sh
+
+Le script est idempotent : il installe ce qui manque (k3s, Helm, charts, manifests) et laisse le reste inchangé. Trace d'exécution : docs/install-log.txt
+
+## Améliorations réalisées
+1. Notification de l'alerte : Alertmanager envoie les alertes du projet (label projet=s5) vers un webhook interne, messages firing et resolved (docs/notification-alerte.md).
+2. Alertes supplémentaires : mémoire et CPU du noeud (warning/critical) et application web indisponible, avec un deuxième scénario de panne (docs/analyse-incident-2.md).
+3. Script install.sh : installation reproductible avec les values Helm versionnées.
+
+Correction : loki.isDefault: false dans les values Loki, sinon Grafana refuse de démarrer (deux sources de données par défaut).
